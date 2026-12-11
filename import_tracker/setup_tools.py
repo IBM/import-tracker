@@ -217,7 +217,7 @@ def parse_requirements(
 ## Implementation Details ######################################################
 
 # Regex for parsing requirements
-_REQ_SPLIT_EXPR = re.compile(r"[=><!~\[]")
+_REQ_SPLIT_EXPR = re.compile(r"[=><!~\[;@]")
 
 # Exprs for finding module names
 _PKG_VERSION_EXPR = re.compile("-[0-9]")

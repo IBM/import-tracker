@@ -337,3 +337,51 @@ def test_intermediate_extras_with_overlap():
         "intermediate_extras.foo.bat": sorted(["PyYAML"]),
         "intermediate_extras.bar": [],
     }
+
+
+@pytest.mark.parametrize(
+    "requirement",
+    [
+        "PyYaml @ https://example.invalid/PyYaml.whl",
+        "PyYaml@https://example.invalid/PyYaml.whl",
+        "PyYaml @ https://example.invalid/PyYaml.whl ; python_version >= '3.8'",
+        "PyYaml; python_version >= '3.8'",
+        "PyYaml ; python_version >= '3.8'",
+        "pYyAmL; python_version >= '3.8'",
+        "PyYaml",
+        "PyYaml >= 6.0",
+        "PyYaml >= 6.0; python_version >= '3.8'",
+    ],
+)
+def test_qualified_requirements_remain_in_their_extra(requirement):
+    """Name qualifiers must not turn an optional dependency into a common one."""
+    requirements, extras_require = parse_requirements(
+        ["alchemy-logging", requirement],
+        "single_extra",
+        ["single_extra.extra"],
+    )
+    assert requirements == ["alchemy-logging"]
+    assert extras_require == {
+        "all": sorted(["alchemy-logging", requirement]),
+        "single_extra.extra": [requirement],
+    }
+
+
+@pytest.mark.parametrize(
+    "requirement",
+    [
+        "alchemy-logging @ https://example.invalid/alchemy_logging.whl",
+        "alchemy-logging; python_version >= '3.8'",
+    ],
+)
+def test_qualified_common_requirement_keeps_its_original_spelling(requirement):
+    requirements, extras_require = parse_requirements(
+        [requirement, "PyYaml"],
+        "single_extra",
+        ["single_extra.extra"],
+    )
+    assert requirements == [requirement]
+    assert extras_require == {
+        "all": sorted([requirement, "PyYaml"]),
+        "single_extra.extra": ["PyYaml"],
+    }
