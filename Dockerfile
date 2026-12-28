@@ -10,10 +10,12 @@ FROM ${BASE_IMAGE} as base
 WORKDIR /src
 
 # Install build, test, andn publish dependencies
+# NOTE: libatomic1 is required by the Node.js binary that pre-commit's
+# nodeenv downloads for the prettier hook (missing from python:*-slim)
 COPY requirements_test.txt /src/
 RUN true && \
     apt-get update -y && \
-    apt-get install make git -y && \
+    apt-get install make git libatomic1 -y && \
     apt-get clean autoclean && \
     apt-get autoremove --yes && \
     pip install pip --upgrade && \

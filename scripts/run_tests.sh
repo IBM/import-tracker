@@ -21,6 +21,10 @@ else
 fi
 
 FAIL_THRESH=100.0
+# NOTE: -W error turns pytest-asyncio's deprecation warning about the
+# unset asyncio_default_fixture_loop_scope option into an INTERNALERROR on
+# pytest-asyncio >= 1.x. This suite has no async fixtures, so ignore just
+# that warning class (listed after -W error so it takes precedence).
 python3 -m pytest \
     $procs_arg \
     --cov-config=.coveragerc \
@@ -29,4 +33,5 @@ python3 -m pytest \
     --cov-report=html \
     --cov-fail-under=$FAIL_THRESH \
     --asyncio-mode=strict \
-    -W error "$@"
+    -W error \
+    -W ignore::pytest.PytestDeprecationWarning "$@"
